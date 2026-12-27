@@ -318,6 +318,7 @@ def report(out: Path, name: str, about: str, source: str, bars, want, run: Run, 
         ("Trades", f"{len(run.trades)}", f"{len(won)} of {len(done)} finished ones won" if done else "none finished"),
         ("Time in the market", f"{inside * 100:.0f}%", f"Sharpe {n['sharpe']:.2f}, holding {nh['sharpe']:.2f}".replace("-", "−")),
     ]
+    chart = (Path(__file__).parent / "table-to-chart.min.js").read_text("utf-8").replace("</script", "<\\/script")
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{e(name)}: backtest</title><style>{STYLE}</style></head><body><main>
 <h1>{e(title)}</h1><p class="sub">{e(about)} Prices: {e(source)}, {bars[0].day[:10]} to {bars[-1].day[:10]}, {len(bars):,} of them. {e(costs)}</p>
 <div class="top"><section class="card hero"><small>After costs</small><b class="{cls(n['whole'])}">{pct(n['whole'])}</b><p>{start:,.0f} became {run.equity[-1]:,.0f}. {run.paid:,.0f} went to fees, spread and slippage.</p></section>
@@ -328,7 +329,7 @@ def report(out: Path, name: str, about: str, source: str, bars, want, run: Run, 
 {f'<section class="card"><p>When the two lines have nothing to do with each other, the best number was found by chance.</p>{turned}</section>' if turned else ''}
 <section class="card"><h2>Every trade</h2><div class="scroll"><table class="plain"><thead><tr><th>In</th><th></th><th>Price</th><th>Out</th><th>Price</th><th>After costs</th></tr></thead><tbody>{deals or '<tr><td>None</td></tr>'}</tbody></table></div></section>
 <footer>A calculation with old prices, not advice, and no promise about new ones. Taxes are not in it. Real orders can fill at worse prices than an open.</footer>
-</main><script>{(Path(__file__).parent / 'table-to-chart.min.js').read_text('utf-8').replace('</script', '<\\/script')}</script></body></html>"""
+</main><script>{chart}</script></body></html>"""
     out.write_text(page, "utf-8")
     return title
 
